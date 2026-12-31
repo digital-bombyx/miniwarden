@@ -1,0 +1,45 @@
+services:
+  miniwarden:
+    build: .
+    image: miniwarden
+    restart: always
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
+      - MEILI_HOST=http://meilisearch:7700
+    ports:
+      # Only reachable from this computer. Publishing on IPv6 too avoids a delay
+      # on every connection to "localhost" on Windows.
+      - "127.0.0.1:3000:3000"
+      - "[::1]:3000:3000"
+    volumes:
+      - data:/data/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      meilisearch:
+        condition: service_started
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  meilisearch:
+    image: getmeili/meilisearch:v1.12.8
+    restart: always
+    env_file: .env
+    environment:
+      - MEILI_NO_ANALYTICS=true
+    volumes:
+      - meili_data:/meili_data
+
+volumes:
+  data:
+  pgdata:
+  meili_data:

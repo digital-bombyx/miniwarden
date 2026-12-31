@@ -1,0 +1,16 @@
+node_modules
+pgdata
+.env
+.devcontainer
+docker-compose.yml
+docker-compose.example.yml
+Dockerfile
+README.md
+.yarn/install-state.gz
+./apps/mobile
+**/.next/cache
+**/.next/cache/**
+data
+data.ms
+.git
+meili_data
