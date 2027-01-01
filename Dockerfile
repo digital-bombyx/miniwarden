@@ -54,10 +54,11 @@ COPY --from=builder /data/node_modules ./node_modules
 COPY --from=builder /data/package.json ./
 COPY --from=builder /data/apps/web ./apps/web
 COPY --from=builder /data/packages ./packages
+COPY start.sh ./
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD ["curl", "--silent", "--fail", "http://127.0.0.1:3000/"]
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "export PATH=/data/node_modules/.bin:$PATH && prisma migrate deploy --schema=/data/packages/prisma/schema.prisma && cd /data/apps/web && exec next start"]
+CMD ["sh", "/data/start.sh"]
